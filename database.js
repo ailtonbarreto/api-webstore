@@ -140,6 +140,37 @@ app.get('/vendas/:sku_cliente', async (req, res) => {
   }
 });
 
+// --------------------------------------------------------------------------------------
+// PEDIDOS EM SEPARACAO
+
+app.get('/separacao', async (req, res) => {
+  const query = `
+    SELECT
+      vi."PEDIDO",
+      v."STATUS",
+      p."SKU",
+      p."DESCRICAO",
+      me."LOCALIZACAO"
+    FROM public.tb_venda AS v
+    INNER JOIN public.tb_venda AS vi
+      ON vi."PEDIDO" = v."PEDIDO"
+    INNER JOIN public.tb_produto AS p
+      ON p."SKU" = vi."SKU"
+    LEFT JOIN public.tb_mov_estoque AS me
+      ON me."SKU" = p."SKU"
+    WHERE v."STATUS" = 'EM SEPARAÇÃO'
+    ORDER BY me."LOCALIZACAO" ASC;
+  `;
+
+  try {
+    const result = await pool.query(query);
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Erro ao buscar pedidos em separação:", error);
+    res.status(500).json({ error: "Erro ao buscar pedidos em separação" });
+  }
+});
+
 
 // --------------------------------------------------------------------------------------
 // CONSULTA POWER BI
@@ -504,6 +535,8 @@ app.get('/array/:name', async (req, res) => {
     res.status(500).json({ error: "Erro no servidor" });
   }
 });
+
+
 
 
 // ----------------------------------------------------------------------------------------
