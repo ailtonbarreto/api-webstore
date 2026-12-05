@@ -83,7 +83,7 @@ async function tabela_integracao() {
       
   `)
 
-  
+
     const dadosArray = result.rows;
     client.release();
     return dadosArray;
@@ -143,21 +143,22 @@ app.get('/vendas/:sku_cliente', async (req, res) => {
 // --------------------------------------------------------------------------------------
 // PEDIDOS EM SEPARACAO
 
-app.get('/separacao', async (req, res) => {
+app.get('/picking', async (req, res) => {
   const query = `
     SELECT
-      vi."PEDIDO",
-      v."STATUS",
-      p."SKU",
-      p."DESCRICAO",
-      me."LOCALIZACAO"
-    FROM public.tb_venda AS v
-    INNER JOIN public.tb_venda AS vi
-      ON vi."PEDIDO" = v."PEDIDO"
-    INNER JOIN public.tb_produto AS p
-      ON p."SKU" = vi."SKU"
-    LEFT JOIN public.tb_mov_estoque AS me
-      ON me."SKU" = p."SKU"
+        vi."PEDIDO",
+        vi."EMISSAO",
+        v."STATUS",
+        p."SKU",
+        vi."QTD",
+        me."LOCALIZACAO"
+    FROM tb_venda v
+    INNER JOIN tb_venda vi
+        ON vi."PEDIDO" = v."PEDIDO" 
+    INNER JOIN tb_produto p
+        ON p."SKU" = vi."SKU"
+    LEFT JOIN tb_mov_estoque me
+        ON me."SKU" = p."SKU"
     WHERE v."STATUS" = 'EM SEPARAÇÃO'
     ORDER BY me."LOCALIZACAO" ASC;
   `;
