@@ -145,22 +145,28 @@ app.get('/vendas/:sku_cliente', async (req, res) => {
 
 app.get('/picking', async (req, res) => {
   const query = `
-    SELECT
-        vi."PEDIDO",
-        vi."EMISSAO",
-        v."STATUS",
-        p."SKU",
-        vi."QTD",
-        me."LOCALIZACAO"
-    FROM tb_venda v
-    INNER JOIN tb_venda vi
-        ON vi."PEDIDO" = v."PEDIDO" 
-    INNER JOIN tb_produto p
-        ON p."SKU" = vi."SKU"
-    LEFT JOIN tb_mov_estoque me
-        ON me."SKU" = p."SKU"
-    WHERE v."STATUS" = 'EM SEPARAÇÃO'
-    ORDER BY me."LOCALIZACAO" ASC;
+      SELECT
+          v."PEDIDO",
+          v."EMISSAO",
+          v."SKU",
+          v."QTD",
+          p."DESCRICAO",
+          me."LOCALIZACAO",
+          v."STATUS"
+      FROM tb_venda v
+      LEFT JOIN tb_produto p
+          ON p."SKU" = v."SKU"
+      LEFT JOIN (
+          SELECT
+              "SKU",
+              MIN("LOCALIZACAO") AS "LOCALIZACAO"
+          FROM tb_mov_estoque
+          WHERE "LOCALIZACAO" IS NOT NULL
+          GROUP BY "SKU"
+      ) me
+          ON me."SKU" = v."SKU"
+      WHERE v."STATUS" = 'EM SEPARAÇÃO'
+      ORDER BY me."LOCALIZACAO";
   `;
 
   try {
