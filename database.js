@@ -402,10 +402,10 @@ app.post('/inserir', async (req, res) => {
     const resultados = [];
 
     for (const dados of req.body) {
-      const { pedido, emissao, entrega, sku_cliente, parent, produto, quantidade, valor_unit, situacao } = dados;
+      const { pedido, emissao, entrega, sku_cliente, sku, produto, parent, quantidade, valor_unit, situacao } = dados;
 
       const valores = [
-        `PED${novaSequencia}`, emissao, entrega, sku_cliente, produto, parent, quantidade, valor_unit, novaSequencia, situacao
+        `PED${novaSequencia}`, emissao, entrega, sku_cliente, sku ?? produto, parent, quantidade, valor_unit, novaSequencia, situacao
       ];
 
       const resultado = await client.query(query, valores);
