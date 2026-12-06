@@ -30,7 +30,7 @@ const pool = new Pool({
 // PERMISSOES DO SITE
 const corsOptions = {
   origin: "*",
-  methods: 'GET,POST',
+  methods: 'GET,POST,PATCH',
 };
 
 app.use(cors(corsOptions));
@@ -175,6 +175,32 @@ app.get('/picking', async (req, res) => {
   } catch (error) {
     console.error("Erro ao buscar pedidos em separação:", error);
     res.status(500).json({ error: "Erro ao buscar pedidos em separação" });
+  }
+});
+
+// --------------------------------------------------------------------------------------
+// ALTERAR STATUS DO PEDIDO NO PICKING
+
+app.patch('/pedido/:pedidoId/separado', async (req, res) => {
+  const { pedidoId } = req.params;
+
+  try {
+    const result = await pool.query(
+      `UPDATE public.tb_venda
+       SET "STATUS" = 'SEPARADO'
+       WHERE "PEDIDO" = $1
+       RETURNING "PEDIDO", "STATUS";`,
+      [pedidoId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Pedido não encontrado" });
+    }
+
+    res.json({ message: "Pedido atualizado para separado", data: result.rows });
+  } catch (error) {
+    console.error("Erro ao atualizar o status do pedido:", error);
+    res.status(500).json({ error: "Erro ao atualizar o status do pedido" });
   }
 });
 
